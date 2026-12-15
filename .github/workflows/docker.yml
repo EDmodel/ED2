@@ -25,8 +25,6 @@ on:
     types:
       - published
 
-  pull_request:
-
 # Certain actions will only run when this is the master/main repo.
 env:
   MAIN_REPO: EDmodel/ED2
