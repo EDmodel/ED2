@@ -1,9 +1,9 @@
 name: Docker
 
 # This will run when:
-# - when new code is pushed to master/main to push the tags latest.
-# - when a pull request is created and updated  to make sure the
-#   Dockerfile is still valid.
+# - code is pushed to master/main to publish the latest tags.
+# - a release is published.
+# Pull requests are validated by the other CI workflows; this workflow publishes images.
 
 # To be able to push to dockerhub, this expects the following
 # secrets to be set in the project:
@@ -24,8 +24,6 @@ on:
   release:
     types:
       - published
-
-  pull_request:
 
 # Certain actions will only run when this is the master/main repo.
 env:
@@ -68,11 +66,9 @@ jobs:
       # calculate some variables that are used later
       - name: version information
         run: |
-          # find out what the BRANCH is, in case of a PR we will use the PR-<number>
+          # calculate the version and all tags
           if [ "${{ github.event.release.target_commitish }}" != "" ]; then
             BRANCH="${{ github.event.release.target_commitish }}"
-          elif [[ $GITHUB_REF =~ pull ]]; then
-            BRANCH="$(echo $GITHUB_REF | sed 's#refs/pull/\([0-9]*\)/merge#PR-\1#')"
           else
             BRANCH=${GITHUB_REF##*/}
           fi
